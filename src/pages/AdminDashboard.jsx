@@ -547,16 +547,16 @@ const AdminDashboard = () => {
             </div>
 
             {showInviteForm &&
-    <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 mb-8 animation-slideDown">
-        <h2 className="text-2xl font-bold mb-6 text-gray-800">Create New Invite</h2>
-        <form onSubmit={handleCreateInvite} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div className="bg-white p-5 sm:p-8 rounded-2xl shadow-sm border border-gray-100 mb-8 animation-slideDown">
+        <h2 className="text-xl sm:text-2xl font-bold mb-6 text-gray-800">Create New Invite</h2>
+        <form onSubmit={handleCreateInvite} className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             
             <input required type="text" placeholder="Event Title" className={inputCls} value={formData.title} onChange={e => setFormData({ ...formData, title: e.target.value })} />
             <input required type="text" placeholder="Category (e.g., Tech, Music)" className={inputCls} value={formData.category} onChange={e => setFormData({ ...formData, category: e.target.value })} />
             <input required type="date" className={inputCls} value={formData.date} onChange={e => setFormData({ ...formData, date: e.target.value })} />
             <input required type="text" placeholder="Location" className={inputCls} value={formData.location} onChange={e => setFormData({ ...formData, location: e.target.value })} />
-            <input required type="number" placeholder="Total Seats" className={inputCls} value={formData.totalSeats} onChange={e => setFormData({ ...formData, totalSeats: e.target.value })} />
-            <input required type="number" placeholder="Ticket Price (0 for free)" className={inputCls} value={formData.ticketPrice} onChange={e => setFormData({ ...formData, ticketPrice: e.target.value })} />
+            <input required type="number" min="1" placeholder="Total Seats" className={inputCls} value={formData.totalSeats} onChange={e => setFormData({ ...formData, totalSeats: e.target.value })} />
+            <input required type="number" min="0" placeholder="Ticket Price (0 for free)" className={inputCls} value={formData.ticketPrice} onChange={e => setFormData({ ...formData, ticketPrice: e.target.value })} />
 
             <div className="md:col-span-2">
                 <input type="text" placeholder="Image URL (Provide any direct link to an image)" className={inputCls + ' w-full'} value={formData.image} onChange={e => setFormData({ ...formData, image: e.target.value })} />
@@ -738,7 +738,7 @@ const AdminDashboard = () => {
                                                 {r.reason ? `“${r.reason}”` : 'No reason given'}{r.snapshot?.tier ? ` • ${r.snapshot.tier}` : ''}
                                             </p>
                                         </div>
-                                        <div className="flex items-center gap-3 shrink-0">
+                                        <div className="flex flex-wrap items-center gap-3 shrink-0">
                                             <div className="text-right">
                                                 <p className="font-black text-gray-900">₹{r.amount}</p>
                                                 <p className="text-[10px] text-gray-500 font-semibold">fee ₹{r.feeAmount || 0} • {r.feePercent || 0}%</p>
@@ -791,7 +791,7 @@ const AdminDashboard = () => {
                         <ul className="divide-y divide-gray-100 max-h-[560px] overflow-y-auto">
                             {waitlistEntries.length === 0 && <li className="p-6 text-gray-500 text-center">Nobody is on the waitlist for this event.</li>}
                             {waitlistEntries.map(w => (
-                                <li key={w._id} className="p-4 flex items-center justify-between gap-4 hover:bg-gray-50 transition">
+                                <li key={w._id} className="p-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4 hover:bg-gray-50 transition">
                                     <div className="flex items-center gap-3 min-w-0">
                                         <span className="w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center text-xs font-black shrink-0">
                                             {w.position}
