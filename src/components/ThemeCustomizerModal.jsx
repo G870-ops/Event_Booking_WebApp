@@ -69,11 +69,13 @@ const ThemeCustomizerModal = () => {
 
     const targetEventId = applyScope === 'event' && activeEvent ? activeEvent._id : null;
 
+    const isSafeHttpUrl = (val) => /^https?:\/\//i.test(val);
+
     const handleApplyCustomVideo = (e) => {
         if (e) e.preventDefault();
         const trimmed = customVideoUrl.trim();
-        if (!trimmed) {
-            setUrlFeedback('Please enter a valid video link (YouTube, Facebook, or direct MP4).');
+        if (!trimmed || !isSafeHttpUrl(trimmed)) {
+            setUrlFeedback('Please enter a valid http:// or https:// video link (YouTube, Facebook, or direct MP4).');
             return;
         }
 
@@ -89,8 +91,8 @@ const ThemeCustomizerModal = () => {
     const handleApplyCustomImage = (e) => {
         if (e) e.preventDefault();
         const trimmed = customImageUrl.trim();
-        if (!trimmed) {
-            setUrlFeedback('Please enter a valid image URL.');
+        if (!trimmed || !isSafeHttpUrl(trimmed)) {
+            setUrlFeedback('Please enter a valid http:// or https:// image URL.');
             return;
         }
         setImageBackground(trimmed, 'Custom Wallpaper', themeConfig.accent, targetEventId);
@@ -99,12 +101,12 @@ const ThemeCustomizerModal = () => {
     };
 
     const accentOptions = [
-        { id: 'indigo', name: 'Indigo Aura', color: 'bg-indigo-500' },
-        { id: 'cyan', name: 'Cyber Cyan', color: 'bg-cyan-400' },
-        { id: 'purple', name: 'Neon Purple', color: 'bg-purple-500' },
-        { id: 'emerald', name: 'Matrix Emerald', color: 'bg-emerald-400' },
-        { id: 'amber', name: 'Solar Amber', color: 'bg-amber-400' },
-        { id: 'rose', name: 'Velvet Rose', color: 'bg-rose-500' }
+        { id: 'indigo', name: 'Nocturne Indigo', color: 'bg-indigo-500' },
+        { id: 'cyan', name: 'Titanium Cyan', color: 'bg-cyan-400' },
+        { id: 'purple', name: 'Atelier Violet', color: 'bg-purple-500' },
+        { id: 'emerald', name: 'Turf Emerald', color: 'bg-emerald-400' },
+        { id: 'amber', name: 'Spotlight Amber', color: 'bg-amber-400' },
+        { id: 'rose', name: 'Velvet Crimson', color: 'bg-rose-500' }
     ];
 
     return (

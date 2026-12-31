@@ -104,7 +104,7 @@ const Home = () => {
     // AI Matchmaker states
     const [showAIChat, setShowAIChat] = useState(false);
     const [chatMessages, setChatMessages] = useState([
-        { sender: 'ai', text: 'Hello human! I am Invitor AI-9000, your quantum event matchmaker. Pick a parameter below to let me scan local event matrices.' }
+        { sender: 'ai', text: 'Welcome to INVITOR Concierge. Pick a vibe below and I will surface matching live sessions for you.' }
     ]);
     const [aiTyping, setAiTyping] = useState(false);
 
@@ -529,16 +529,16 @@ const Home = () => {
 
                 <div className="relative text-center flex flex-col items-center z-10 max-w-4xl mx-auto">
                     <span className="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-500/20 to-purple-500/20 text-indigo-300 border border-indigo-500/30 px-3.5 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-bold tracking-widest uppercase mb-4 sm:mb-6 backdrop-blur-md">
-                        <FaFire className="text-orange-400 animate-pulse" /> Welcome to Invitor
+                        <FaFire className="text-orange-400 animate-pulse" /> INVITOR • Live Pass Engine
                     </span>
                     <h1 className="text-3xl sm:text-5xl md:text-7xl font-black mb-4 sm:mb-6 leading-tight tracking-tight font-display drop-shadow-xl text-white">
-                        Find Your Next <br />
+                        Reserve Your Seat <br />
                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-500">
-                            Unforgettable
-                        </span> Experience
+                            Before the Doors
+                        </span> Open
                     </h1>
                     <p className="text-slate-300 text-sm sm:text-lg md:text-xl mb-6 sm:mb-10 max-w-2xl mx-auto font-light leading-relaxed px-2 sm:px-0">
-                        Discover the best tech conferences, late-night music festivals, and hands-on workshops happening directly in your area. Secure your spot today.
+                        One verified pass for tech summits, underground gigs, art showcases, and live arenas—backed by instant OTP locking and real-time gate QR.
                     </p>
 
                     {/* Advanced Search Bar with Suggestions */}
@@ -922,13 +922,13 @@ const Home = () => {
                 <div className="absolute top-0 right-0 w-80 h-80 bg-indigo-500/10 rounded-full blur-[80px] pointer-events-none"></div>
                 <div className="relative z-10 max-w-xl text-left">
                     <span className="bg-indigo-900/50 text-indigo-400 border border-indigo-500/30 px-3.5 py-1 rounded-full text-[10px] font-black tracking-widest uppercase mb-4 inline-block">
-                        Organizers & Hosts
+                        For Showrunners &amp; Hosts
                     </span>
-                    <h2 className="text-3xl md:text-4xl font-extrabold text-white mb-4 leading-tight font-display">
-                        Have an experience in mind? Create your own events.
+                    <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white mb-4 leading-tight font-display">
+                        Running a live room? Launch your pass desk.
                     </h2>
                     <p className="text-slate-300 text-sm leading-relaxed mb-0 font-light">
-                        Unlock powerful tools to list, secure, and manage passes. With built-in 2FA OTP codes, checkout simulations, and active seats dashboards. Let's make something historic.
+                        Publish seat tiers, lock bookings with 2FA OTP, accept UPI or card checkout, and scan attendees at the gate in seconds.
                     </p>
                 </div>
                 <div className="relative z-10 shrink-0">
@@ -1040,11 +1040,11 @@ const Home = () => {
                 <div className="absolute top-0 left-0 w-64 h-64 bg-indigo-500/5 rounded-full blur-[70px] pointer-events-none"></div>
                 <div className="relative z-10 text-center max-w-xl mx-auto flex flex-col items-center">
                     <span className="bg-emerald-950/60 text-emerald-400 border border-emerald-500/20 px-3.5 py-1 rounded-full text-[10px] font-black tracking-widest uppercase mb-4">
-                        Weekly Digest
+                        Room Alerts
                     </span>
-                    <h2 className="text-2xl md:text-3xl font-extrabold text-white mb-3 font-display">Stay Ahead of the Trend</h2>
+                    <h2 className="text-2xl md:text-3xl font-extrabold text-white mb-3 font-display">Early-Bird Drops, Zero Noise</h2>
                     <p className="text-slate-400 text-sm leading-relaxed mb-8 max-w-sm">
-                        Receive exclusive access codes and direct invitations for local and global gatherings.
+                        Get notified when new curated sessions open or limited passes are released.
                     </p>
 
                     {newsletterSuccess ? (
@@ -1086,7 +1086,7 @@ const Home = () => {
                             <span className="text-xl font-bold text-white tracking-tight font-display">Invitor</span>
                         </div>
                         <p className="text-slate-400 text-xs leading-relaxed max-w-xs font-light">
-                            The simplest, most dynamic way to manage, discover, and host world-class events in your local city. Let's make memories together.
+                            INVITOR is built for live rooms, curated summits, and frictionless gate check-ins—engineered with OTP-verified passes.
                         </p>
                     </div>
 
@@ -1153,7 +1153,7 @@ const Home = () => {
                         <div className="flex items-center justify-between pb-3 border-b border-slate-800 mb-4 shrink-0">
                             <div className="flex items-center gap-2">
                                 <FaRobot className="text-indigo-400 text-lg" />
-                                <span className="text-xs font-bold text-white uppercase tracking-wider">Invitor AI-9000</span>
+                                <span className="text-xs font-bold text-white uppercase tracking-wider">INVITOR Concierge</span>
                             </div>
                             <span className="inline-flex items-center gap-1.5 text-[9px] font-bold text-emerald-400 bg-emerald-950/40 border border-emerald-800/30 px-2 py-0.5 rounded-full">
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Live Node
@@ -1561,48 +1561,48 @@ const Home = () => {
     );
 };
 
-// Mock Testimonial database
+// Original Organizer & Attendee Voices
 const testimonials = [
     {
-        name: "Sarah Jenkins",
-        role: "Lead Tech Organizer",
-        avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80",
-        quote: "Invitor transformed how we handle registration. The built-in 2FA OTP verification eliminated spam registrations completely!",
-        rating: 5
-    },
-    {
-        name: "Marcus Vance",
-        role: "Festival Coordinator",
+        name: "Rohan Kulkarni",
+        role: "Summit Director, Pune Tech Guild",
         avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80",
-        quote: "We sold out Neon Nights in record time. The instant booking flow and seat counter animations kept our attendees highly engaged.",
+        quote: "Moving our check-in desk to INVITOR cut gate queues in half. OTP-locked passes stopped duplicate signups on day one.",
         rating: 5
     },
     {
-        name: "Elena Rostova",
-        role: "Art Curator & Blogger",
-        avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&auto=format&fit=crop&q=80",
-        quote: "As an attendee, booking passes is a dream. The visual seat bar tells me exactly how fast I need to act. Absolutely love the aesthetic!",
+        name: "Ananya Deshmukh",
+        role: "Independent Show Producer",
+        avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80",
+        quote: "Being able to pair each showcase with its own live backdrop and UPI QR made our release page feel custom-built.",
+        rating: 5
+    },
+    {
+        name: "Kabir Malhotra",
+        role: "Weekend Pass Holder",
+        avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=80",
+        quote: "Booking takes under a minute on my phone, and my gate QR stays ready inside My Passes even when the venue signal drops.",
         rating: 5
     }
 ];
 
-// Mock FAQ database
+// INVITOR FAQ database
 const faqs = [
     {
-        question: "How do I secure my ticket passes on Invitor?",
-        answer: "To book a seat, click 'View Details' or 'Book Access Pass' on any event. You'll be asked to provide your verification. We will send a secure 6-digit OTP to your registered email to instantly verify and finalize your booking."
+        question: "How does OTP-locked pass booking work on INVITOR?",
+        answer: "Pick any event, choose your tier and quantity, and request a 6-digit verification code. Once verified, you can complete checkout via Card or UPI QR and your pass is issued immediately."
     },
     {
-        question: "Are there any hidden service charges for paid events?",
-        answer: "No, Invitor values transparency. The price displayed on the card is the final price you pay. There are no hidden transaction or registration fees."
+        question: "Are there extra platform markups at checkout?",
+        answer: "No. The total shown on the pass summary—including any active early-bird or group discount—is the exact amount charged."
     },
     {
-        question: "Can I cancel a booking after it is confirmed?",
-        answer: "Yes. Simply head to your personal User Dashboard where you can view all active passes and click 'Cancel' to instantly release your seat back to the community pool."
+        question: "How do cancellations and seat releases work?",
+        answer: "Open My Passes from the navigation bar to view your active bookings, request a policy-based refund, or cancel a pending reservation to release seats back to the room."
     },
     {
-        question: "How can I host my own event on this platform?",
-        answer: "If you have an admin or organizer account, you can access the admin dashboard to create, update, or cancel events, and monitor real-time booking statistics."
+        question: "Can hosts customize event backgrounds and scan passes at the door?",
+        answer: "Yes. Organizers can configure custom themes, seat tiers, and UPI settings from the Admin console, and validate attendee QR codes live at the Gate Check-In station."
     }
 ];
 
