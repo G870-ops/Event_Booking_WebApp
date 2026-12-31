@@ -35,7 +35,6 @@ import {
     FaSpinner,
     FaQrcode,
     FaCreditCard,
-    FaWallet,
     FaMagic
 } from 'react-icons/fa';
 
@@ -78,7 +77,6 @@ const Home = () => {
     const [cardExpiry, setCardExpiry] = useState('');
     const [cardCvv, setCardCvv] = useState('');
     const [isCardFlipped, setIsCardFlipped] = useState(false);
-    const [terminalLogs, setTerminalLogs] = useState([]);
 
     // Admin Payment Settings for UPI
     const [adminPaymentSettings, setAdminPaymentSettings] = useState({
@@ -264,7 +262,6 @@ const Home = () => {
         setCardName('');
         setCardExpiry('');
         setCardCvv('');
-        setTerminalLogs([]);
     };
 
     const handleQuickVerifyBooking = async (e) => {
@@ -313,24 +310,32 @@ const Home = () => {
 
     const handleQuickProcessPayment = async () => {
         setPaymentProcessing(true);
+        setBookingError('');
         try {
             let paymentMethod = selectedPaymentMethod;
             let reference = `PAY_${Date.now()}`;
+            const payload = {
+                bookingId: quickBookingId,
+                paymentMethod,
+                paymentReference: reference,
+                upiId: adminPaymentSettings.upiId || 'invitor.official@okaxis'
+            };
+
             if (selectedPaymentMethod === 'card') {
                 paymentMethod = 'stripe';
                 reference = `stripe_ch_${Math.random().toString(36).substring(2, 9)}`;
+                payload.paymentMethod = paymentMethod;
+                payload.paymentReference = reference;
+                payload.cardDetails = { cardNumber, cardName, cardExpiry, cardCvv };
             } else if (selectedPaymentMethod === 'upi') {
                 paymentMethod = 'upi_qr';
                 reference = `UPI_${Date.now()}`;
+                payload.paymentMethod = paymentMethod;
+                payload.paymentReference = reference;
             }
 
             if (quickBookingId) {
-                await api.post(`/bookings/${quickBookingId}/pay`, {
-                    bookingId: quickBookingId,
-                    paymentMethod,
-                    paymentReference: reference,
-                    upiId: 'invitor.official@okaxis'
-                });
+                await api.post(`/bookings/${quickBookingId}/pay`, payload);
             }
 
             setPaymentProcessing(false);
@@ -344,30 +349,6 @@ const Home = () => {
             setBookingError(error.response?.data?.error || error.response?.data?.message || 'Payment processing failed.');
         }
     };
-
-    // Web3 simulation logging in Home Quick-View
-    const triggerHomeWeb3Handshake = () => {
-        setTerminalLogs([]);
-        const logs = [
-            "[SYSTEM] Connection sequence initialized...",
-            "[SYSTEM] Authenticating to MetaMask node...",
-            "[SYSTEM] Wallet linked: 0x4f...9c2a",
-            "[SYSTEM] Authorizing gas amount: 0.00045 ETH",
-            "[SYSTEM] Confirming signature on hardware ledger...",
-            "[SYSTEM] Bytecode successfully broadcasted."
-        ];
-        logs.forEach((log, index) => {
-            setTimeout(() => {
-                setTerminalLogs(prev => [...prev, log]);
-            }, (index + 1) * 300);
-        });
-    };
-
-    useEffect(() => {
-        if (selectedPaymentMethod === 'wallet' && bookingStep === 'payment' && quickViewInvite) {
-            triggerHomeWeb3Handshake();
-        }
-    }, [selectedPaymentMethod, bookingStep]);
 
     // AI Chatbot queries handler
     const handleAIChatPrompt = (promptType, customText = '') => {
@@ -531,14 +512,14 @@ const Home = () => {
     const averagePrice = totalEvents ? Math.round(invites.reduce((acc, i) => acc + i.ticketPrice, 0) / totalEvents) : 0;
 
     return (
-        <div className="flex flex-col min-h-screen text-slate-100 relative selection:bg-indigo-500 selection:text-white pb-16">
+        <div className="flex flex-col min-h-screen text-slate-100 relative overflow-x-hidden selection:bg-indigo-500 selection:text-white pb-20">
             
             {/* Background elements */}
             <div className="absolute top-[20%] left-0 ambient-glow opacity-30"></div>
             <div className="absolute top-[60%] right-0 ambient-glow-cyan opacity-25"></div>
 
             {/* Hero Section */}
-            <div className="relative bg-slate-950/70 backdrop-blur-sm text-white rounded-3xl overflow-hidden mb-12 border border-slate-800 shadow-2xl p-10 md:p-20">
+            <div className="relative bg-slate-950/70 backdrop-blur-sm text-white rounded-2xl sm:rounded-3xl overflow-hidden mb-8 sm:mb-12 border border-slate-800 shadow-2xl p-5 sm:p-10 md:p-20 mx-3 sm:mx-0 mt-2 sm:mt-0">
                 <div className="absolute inset-0 opacity-20 bg-[url('https://images.unsplash.com/photo-1459749411175-04bf5292ceea?q=80&w=3000&auto=format&fit=crop')] bg-cover bg-center"></div>
                 <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-950 to-slate-950/95"></div>
                 
@@ -547,28 +528,28 @@ const Home = () => {
                 <div className="absolute -bottom-16 -right-16 ambient-glow-cyan opacity-40"></div>
 
                 <div className="relative text-center flex flex-col items-center z-10 max-w-4xl mx-auto">
-                    <span className="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-500/20 to-purple-500/20 text-indigo-300 border border-indigo-500/30 px-4 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase mb-6 backdrop-blur-md">
+                    <span className="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-500/20 to-purple-500/20 text-indigo-300 border border-indigo-500/30 px-3.5 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-bold tracking-widest uppercase mb-4 sm:mb-6 backdrop-blur-md">
                         <FaFire className="text-orange-400 animate-pulse" /> Welcome to Invitor
                     </span>
-                    <h1 className="text-5xl md:text-7xl font-black mb-6 leading-tight tracking-tight font-display drop-shadow-xl text-white">
+                    <h1 className="text-3xl sm:text-5xl md:text-7xl font-black mb-4 sm:mb-6 leading-tight tracking-tight font-display drop-shadow-xl text-white">
                         Find Your Next <br />
                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-500">
                             Unforgettable
                         </span> Experience
                     </h1>
-                    <p className="text-slate-300 text-lg md:text-xl mb-10 max-w-2xl mx-auto font-light leading-relaxed">
+                    <p className="text-slate-300 text-sm sm:text-lg md:text-xl mb-6 sm:mb-10 max-w-2xl mx-auto font-light leading-relaxed px-2 sm:px-0">
                         Discover the best tech conferences, late-night music festivals, and hands-on workshops happening directly in your area. Secure your spot today.
                     </p>
 
                     {/* Advanced Search Bar with Suggestions */}
                     <div ref={searchContainerRef} className="w-full max-w-2xl mx-auto relative z-20">
                         <div className="relative flex items-center shadow-3xl bg-slate-900/90 rounded-full border border-slate-800 focus-within:border-indigo-500/50 transition-all duration-300 p-1 group">
-                            <FaSearch className="absolute left-6 text-slate-500 text-xl group-focus-within:text-indigo-400 transition-colors" />
+                            <FaSearch className="absolute left-4 sm:left-6 text-slate-500 text-base sm:text-xl group-focus-within:text-indigo-400 transition-colors" />
                             <input
                                 ref={searchInputRef}
                                 type="text"
-                                placeholder="Search events by title, category, or location..."
-                                className="w-full pl-16 pr-24 py-4 rounded-full text-base text-white bg-transparent outline-none focus:outline-none transition-all placeholder-slate-500 font-medium"
+                                placeholder="Search events, categories, or cities..."
+                                className="w-full pl-11 sm:pl-16 pr-10 sm:pr-24 py-3 sm:py-4 rounded-full text-sm sm:text-base text-white bg-transparent outline-none focus:outline-none transition-all placeholder-slate-500 font-medium"
                                 value={search}
                                 onChange={(e) => {
                                     setSearch(e.target.value);
@@ -620,18 +601,18 @@ const Home = () => {
                     </div>
 
                     {/* Glassmorphism Statistics Grid */}
-                    <div className="grid grid-cols-3 gap-4 w-full max-w-2xl mt-12 pt-8 border-t border-slate-800/80 text-center">
-                        <div className="p-2">
-                            <div className="text-2xl md:text-3xl font-black font-display text-white">{totalEvents}</div>
-                            <div className="text-[11px] md:text-xs font-bold text-slate-500 uppercase tracking-widest mt-1">Events Listed</div>
+                    <div className="grid grid-cols-3 gap-2 sm:gap-4 w-full max-w-2xl mt-8 sm:mt-12 pt-6 sm:pt-8 border-t border-slate-800/80 text-center">
+                        <div className="p-1.5 sm:p-2">
+                            <div className="text-xl sm:text-2xl md:text-3xl font-black font-display text-white">{totalEvents}</div>
+                            <div className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider sm:tracking-widest mt-1">Events Listed</div>
                         </div>
-                        <div className="p-2 border-x border-slate-800/60">
-                            <div className="text-2xl md:text-3xl font-black font-display text-emerald-400">{freeEvents}</div>
-                            <div className="text-[11px] md:text-xs font-bold text-slate-500 uppercase tracking-widest mt-1">Free Passes</div>
+                        <div className="p-1.5 sm:p-2 border-x border-slate-800/60">
+                            <div className="text-xl sm:text-2xl md:text-3xl font-black font-display text-emerald-400">{freeEvents}</div>
+                            <div className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider sm:tracking-widest mt-1">Free Passes</div>
                         </div>
-                        <div className="p-2">
-                            <div className="text-2xl md:text-3xl font-black font-display text-indigo-400">₹{averagePrice}</div>
-                            <div className="text-[11px] md:text-xs font-bold text-slate-500 uppercase tracking-widest mt-1">Avg Price</div>
+                        <div className="p-1.5 sm:p-2">
+                            <div className="text-xl sm:text-2xl md:text-3xl font-black font-display text-indigo-400">₹{averagePrice}</div>
+                            <div className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider sm:tracking-widest mt-1">Avg Price</div>
                         </div>
                     </div>
                 </div>
@@ -1155,19 +1136,19 @@ const Home = () => {
             </footer>
 
             {/* Futuristic AI Matchmaker Chat Widget */}
-            <div className="fixed bottom-6 right-6 z-40">
+            <div className="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-40">
                 {/* Bubble Toggle Button */}
                 <button
                     onClick={() => setShowAIChat(!showAIChat)}
-                    className="w-14 h-14 bg-indigo-600 hover:bg-indigo-500 text-white rounded-full shadow-2xl flex items-center justify-center border border-indigo-400/20 hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer group"
+                    className="w-12 h-12 sm:w-14 sm:h-14 bg-indigo-600 hover:bg-indigo-500 text-white rounded-full shadow-2xl flex items-center justify-center border border-indigo-400/20 hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer group"
                     title="Ask AI Matchmaker"
                 >
-                    {showAIChat ? <FaTimes size={18} /> : <FaRobot size={22} className="group-hover:rotate-[15deg] transition-all" />}
+                    {showAIChat ? <FaTimes size={18} /> : <FaRobot size={20} className="group-hover:rotate-[15deg] transition-all" />}
                 </button>
 
                 {/* AI Panel Sidebar */}
                 {showAIChat && (
-                    <div className="glass-panel border border-slate-800 rounded-3xl p-5 shadow-2xl w-80 sm:w-96 fixed bottom-24 right-6 z-50 flex flex-col max-h-[500px] overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-200">
+                    <div className="glass-panel border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-2xl fixed bottom-20 left-3 right-3 sm:left-auto sm:bottom-24 sm:right-6 sm:w-96 z-50 flex flex-col max-h-[70vh] sm:max-h-[500px] overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-200">
                         {/* Title Bar */}
                         <div className="flex items-center justify-between pb-3 border-b border-slate-800 mb-4 shrink-0">
                             <div className="flex items-center gap-2">
@@ -1417,17 +1398,17 @@ const Home = () => {
                                     <p className="text-[10px] text-slate-500 uppercase tracking-widest">Select secure channel</p>
                                 </div>
 
-                                <div className="grid grid-cols-3 gap-2 p-1 bg-slate-950 border border-slate-850 rounded-xl">
-                                    {['card', 'upi', 'wallet'].map(ch => (
+                                <div className="grid grid-cols-2 gap-2 p-1 bg-slate-950 border border-slate-850 rounded-xl">
+                                    {['card', 'upi'].map(ch => (
                                         <button
                                             key={ch}
                                             onClick={() => setSelectedPaymentMethod(ch)}
-                                            className={`py-2 px-1 rounded-lg text-[10px] font-bold flex flex-col items-center justify-center gap-1 transition ${
+                                            className={`py-2.5 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-2 transition ${
                                                 selectedPaymentMethod === ch ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
                                             }`}
                                         >
-                                            {ch === 'card' ? <FaCreditCard /> : ch === 'upi' ? <FaQrcode /> : <FaWallet />}
-                                            <span className="capitalize">{ch}</span>
+                                            {ch === 'card' ? <FaCreditCard /> : <FaQrcode />}
+                                            <span className="uppercase">{ch === 'card' ? 'Card' : 'UPI QR'}</span>
                                         </button>
                                     ))}
                                 </div>
@@ -1437,21 +1418,15 @@ const Home = () => {
                                         <div className="flex flex-col items-center py-2 space-y-3">
                                             <div className="p-2 bg-white rounded-xl shadow-lg">
                                                 <img 
-                                                     src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(`upi://pay?pa=invitor.official@okaxis&pn=INVITOR%20Events&am=${quickBookingAmount ?? quickViewInvite.currentPrice ?? quickViewInvite.ticketPrice}&tr=${quickBookingId || 'BKG'}&cu=INR`)}`}
+                                                    src={adminPaymentSettings.qrCodeUrl || `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(`upi://pay?pa=${adminPaymentSettings.upiId || 'invitor.official@okaxis'}&pn=${adminPaymentSettings.merchantName || 'INVITOR Events'}&am=${quickBookingAmount ?? quickViewInvite.currentPrice ?? quickViewInvite.ticketPrice}&tr=${quickBookingId || 'BKG'}&cu=INR`)}`}
                                                     alt="UPI QR Code"
                                                     className="w-32 h-32 object-contain"
                                                 />
                                             </div>
                                             <div className="flex items-center gap-2 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-lg text-[10px] font-mono text-cyan-400">
-                                                <span>invitor.official@okaxis</span>
+                                                <span>{adminPaymentSettings.upiId || 'invitor.official@okaxis'}</span>
                                             </div>
                                             <p className="text-[10px] text-slate-400 text-center">Scan with Google Pay, PhonePe, Paytm, or BHIM</p>
-                                        </div>
-                                    )}
-
-                                    {selectedPaymentMethod === 'wallet' && (
-                                        <div className="w-full bg-slate-950 rounded border border-slate-800/80 p-3 font-mono text-[9px] text-emerald-400 space-y-1 h-28 overflow-y-auto no-scrollbar">
-                                            {terminalLogs.length === 0 ? "Loading blockchain connection..." : terminalLogs.map((log, i) => <p key={i}>{log}</p>)}
                                         </div>
                                     )}
 

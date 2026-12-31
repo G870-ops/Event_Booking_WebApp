@@ -11,7 +11,6 @@ import {
     FaTimes,
     FaQrcode,
     FaCreditCard,
-    FaWallet,
     FaLock,
     FaCheckCircle,
     FaSpinner,
@@ -76,9 +75,6 @@ const InviteDetail = () => {
     const [userUpiId, setUserUpiId] = useState('');
     const [upiUtr, setUpiUtr] = useState('');
     const [copied, setCopied] = useState(false);
-
-    // Simulated Web3 Wallet terminal states
-    const [terminalLogs, setTerminalLogs] = useState([]);
 
     // Smart ticketing: live quote, tiers, currency, waitlist
     const [pricing, setPricing] = useState(null);
@@ -328,33 +324,6 @@ const InviteDetail = () => {
         }
     };
 
-    // Simulated blockchain execution log loop for MetaMask
-    const triggerWeb3Handshake = () => {
-        setTerminalLogs([]);
-        const logs = [
-            "[SYSTEM] Fetching RPC provider node...",
-            "[SYSTEM] MetaMask wallet identified: 0x4f...9c2a",
-            "[SYSTEM] Initiating Quantum Web3 Handshake...",
-            "[SYSTEM] Allocating 0.00045 ETH gas fees...",
-            "[SYSTEM] Awaiting user digital ledger authorization...",
-            "[SYSTEM] Transaction code accepted by MetaMask node.",
-            "[SYSTEM] Broadcasting bytecode into Ethereum ledger...",
-            "[SYSTEM] Receipt confirmed. Gas allocated successfully."
-        ];
-        
-        logs.forEach((log, index) => {
-            setTimeout(() => {
-                setTerminalLogs(prev => [...prev, log]);
-            }, (index + 1) * 300);
-        });
-    };
-
-    useEffect(() => {
-        if (selectedPaymentMethod === 'wallet' && bookingStep === 'payment') {
-            triggerWeb3Handshake();
-        }
-    }, [selectedPaymentMethod, bookingStep]);
-
     if (loading) {
         return (
             <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center text-indigo-400 font-mono text-xs gap-3">
@@ -376,25 +345,25 @@ const InviteDetail = () => {
     }
 
     return (
-        <div className="min-h-screen bg-slate-950 text-slate-100 p-4 md:p-8 relative overflow-hidden">
+        <div className="min-h-screen bg-slate-950 text-slate-100 p-3 sm:p-4 md:p-8 relative overflow-x-hidden">
             {/* Decorative background glows */}
             <div className="absolute top-[10%] left-[-10%] ambient-glow opacity-30"></div>
             <div className="absolute bottom-[20%] right-[-10%] ambient-glow-cyan opacity-25"></div>
 
-            <div className="max-w-4xl mx-auto bg-slate-900/60 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl backdrop-blur-md relative z-10">
-                <div className="h-64 md:h-96 relative bg-slate-950">
+            <div className="max-w-4xl mx-auto bg-slate-900/60 border border-slate-800 rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl backdrop-blur-md relative z-10">
+                <div className="min-h-[16rem] sm:h-72 md:h-96 relative bg-slate-950 flex flex-col justify-end">
                     <img 
                         src={invite.imageUrl || invite.image} 
                         alt={invite.title} 
-                        className="w-full h-full object-cover"
+                        className="absolute inset-0 w-full h-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent opacity-95"></div>
-                    <div className="absolute bottom-6 left-6 md:left-10 right-6 flex flex-wrap justify-between items-end gap-4">
-                        <div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent opacity-95"></div>
+                    <div className="relative z-10 p-5 sm:p-6 md:p-10 flex flex-wrap justify-between items-end gap-3 sm:gap-4">
+                        <div className="min-w-0 flex-1">
                             <span className="bg-indigo-600 text-white text-[10px] font-black tracking-widest uppercase px-3 py-1 rounded-md mb-2 inline-block">
                                 {invite.category}
                             </span>
-                            <h1 className="text-3xl md:text-5xl font-black text-white leading-tight font-display">{invite.title}</h1>
+                            <h1 className="text-2xl sm:text-3xl md:text-5xl font-black text-white leading-tight font-display break-words">{invite.title}</h1>
                         </div>
                         <button
                             type="button"
@@ -402,10 +371,10 @@ const InviteDetail = () => {
                                 setActiveEvent(invite);
                                 setIsCustomizerOpen(true);
                             }}
-                            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-indigo-300 hover:text-white border border-indigo-500/30 hover:border-indigo-500 text-xs font-bold transition shadow-xl backdrop-blur-md cursor-pointer"
+                            className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/85 hover:bg-slate-800 text-indigo-300 hover:text-white border border-indigo-500/30 hover:border-indigo-500 text-[11px] sm:text-xs font-bold transition shadow-xl backdrop-blur-md cursor-pointer shrink-0"
                         >
                             <FaPalette className="text-indigo-400" />
-                            <span>Customize Event Background</span>
+                            <span>Customize BG</span>
                         </button>
                     </div>
                 </div>
@@ -546,10 +515,10 @@ const InviteDetail = () => {
                     </div>
 
                     {/* CTA row */}
-                    <div className="flex flex-wrap items-center justify-end gap-3 mt-6">
+                    <div className="flex flex-col-reverse sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-end gap-3 mt-6">
                         <Link
                             to={`/events/${invite._id}/hub`}
-                            className="text-xs font-bold text-indigo-400 hover:text-indigo-300 border border-indigo-800/60 bg-indigo-950/40 px-5 py-3.5 rounded-xl transition"
+                            className="text-xs font-bold text-indigo-400 hover:text-indigo-300 border border-indigo-800/60 bg-indigo-950/40 px-5 py-3.5 rounded-xl transition text-center"
                             title="Live hub: stream, polls, floor map, networking"
                         >
                             Open Event Hub →
@@ -559,7 +528,7 @@ const InviteDetail = () => {
                             <button
                                 onClick={handleBookClick}
                                 disabled={bookingLoading || (tierId && quote?.tierRemaining === 0)}
-                                className="bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-bold px-8 py-3.5 rounded-xl transition-all shadow-lg shadow-indigo-600/15"
+                                className="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-bold px-8 py-3.5 rounded-xl transition-all shadow-lg shadow-indigo-600/15"
                             >
                                 {bookingLoading ? 'Processing...' : (tierId && quote?.tierRemaining === 0) ? 'Tier Sold Out' : 'Book Access Pass'}
                             </button>
@@ -679,16 +648,15 @@ const InviteDetail = () => {
                                 </div>
 
                                 {/* Payment Method Selector tabs */}
-                                <div className="grid grid-cols-3 gap-2 p-1 bg-slate-950 border border-slate-800/80 rounded-xl">
+                                <div className="grid grid-cols-2 gap-2 p-1 bg-slate-950 border border-slate-800/80 rounded-xl">
                                     {[
-                                        { id: 'card', label: 'Neural Card', icon: <FaCreditCard /> },
-                                        { id: 'upi', label: 'UPI Scan', icon: <FaQrcode /> },
-                                        { id: 'wallet', label: 'Web3 Wallet', icon: <FaWallet /> }
+                                        { id: 'card', label: 'Card Payment', icon: <FaCreditCard /> },
+                                        { id: 'upi', label: 'UPI Scan', icon: <FaQrcode /> }
                                     ].map(method => (
                                         <button
                                             key={method.id}
                                             onClick={() => setSelectedPaymentMethod(method.id)}
-                                            className={`py-2 px-1 rounded-lg text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1.5 transition ${
+                                            className={`py-2.5 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-2 transition ${
                                                 selectedPaymentMethod === method.id 
                                                     ? 'bg-indigo-600 text-white' 
                                                     : 'text-slate-400 hover:text-white hover:bg-slate-900'
@@ -749,28 +717,7 @@ const InviteDetail = () => {
                                         </div>
                                     )}
 
-                                    {/* 2. Web3 Wallet Terminal Method */}
-                                    {selectedPaymentMethod === 'wallet' && (
-                                        <div className="py-2">
-                                            <div className="w-full bg-slate-950 rounded-xl border border-slate-800 p-4 font-mono text-[10px] text-emerald-400 space-y-1.5 h-36 overflow-y-auto no-scrollbar select-none">
-                                                {terminalLogs.length === 0 ? (
-                                                    <span className="text-slate-600 italic">Connecting blockchain nodes...</span>
-                                                ) : (
-                                                    terminalLogs.map((log, i) => <p key={i}>{log}</p>)
-                                                )}
-                                            </div>
-                                            <div className="mt-4 flex justify-center">
-                                                <button 
-                                                    onClick={triggerWeb3Handshake}
-                                                    className="px-4 py-2 bg-emerald-950/60 border border-emerald-800 text-emerald-400 hover:bg-emerald-600 hover:text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5"
-                                                >
-                                                    <FaSpinner className="animate-spin" size={10} /> Reconnect Ledger
-                                                </button>
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {/* 3. 3D Credit Card Method (Stripe) */}
+                                    {/* 2. 3D Credit Card Method (Stripe) */}
                                     {selectedPaymentMethod === 'card' && (
                                         <div className="flex flex-col items-center">
                                             <div className="w-full flex justify-end mb-2">

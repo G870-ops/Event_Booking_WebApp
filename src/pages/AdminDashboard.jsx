@@ -632,11 +632,11 @@ const AdminDashboard = () => {
                                                 {booking.status !== 'cancelled' && <span className={`px-2 py-1 text-[10px] font-black rounded uppercase tracking-wider ${booking.paymentStatus === 'paid' ? 'bg-indigo-100 text-indigo-700' : booking.paymentStatus === 'refunded' ? 'bg-purple-100 text-purple-700' : 'bg-gray-200 text-gray-800'}`}>{booking.paymentStatus.replace('_', ' ')}</span>}
                                             </div>
                                         </div>
-                                        <div className="bg-gray-50 rounded-lg p-3 mb-3 border border-gray-100 text-sm">
-                                            <p className="text-gray-700 flex items-center gap-2 mb-1">
-                                                <span className="font-bold w-16 text-gray-500 uppercase text-xs">User:</span>
+                                        <div className="bg-gray-50 rounded-lg p-3 mb-3 border border-gray-100 text-sm overflow-hidden">
+                                            <p className="text-gray-700 flex flex-wrap items-center gap-x-2 gap-y-0.5 mb-1">
+                                                <span className="font-bold w-16 text-gray-500 uppercase text-xs shrink-0">User:</span>
                                                 <span className="font-semibold">{booking.userId?.name}</span>
-                                                <span className="text-gray-400">({booking.userId?.email})</span>
+                                                <span className="text-gray-400 break-all text-xs">({booking.userId?.email})</span>
                                             </p>
                                             <p className="text-gray-700 flex items-center gap-2 mb-1">
                                                 <span className="font-bold w-16 text-gray-500 uppercase text-xs">Amount:</span>
@@ -660,10 +660,10 @@ const AdminDashboard = () => {
                                                 </p>
                                             )}
                                             {booking.paymentMethod && booking.paymentMethod !== 'free' && (
-                                                <p className="text-gray-700 flex items-center gap-2 mb-1">
-                                                    <span className="font-bold w-16 text-gray-500 uppercase text-xs">Method:</span>
+                                                <p className="text-gray-700 flex flex-wrap items-center gap-x-2 gap-y-0.5 mb-1">
+                                                    <span className="font-bold w-16 text-gray-500 uppercase text-xs shrink-0">Method:</span>
                                                     <span className="font-semibold text-indigo-600 uppercase text-xs">{booking.paymentMethod}</span>
-                                                    {booking.paymentReference && <span className="font-mono text-gray-400 text-xs">({booking.paymentReference})</span>}
+                                                    {booking.paymentReference && <span className="font-mono text-gray-400 text-xs break-all">({booking.paymentReference})</span>}
                                                 </p>
                                             )}
                                             {booking.inviteId && (

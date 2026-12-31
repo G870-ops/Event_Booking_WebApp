@@ -256,9 +256,9 @@ const UserDashboard = () => {
                 </div>
             </div>
 
-            <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl sm:text-2xl font-bold text-gray-800 flex items-center gap-2 sm:gap-3">
-                    <FaTicketAlt className="text-gray-700" /> My Event Passes & Bookings
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
+                <h2 className="text-lg sm:text-2xl font-bold text-gray-800 flex items-center gap-2 sm:gap-3">
+                    <FaTicketAlt className="text-gray-700 shrink-0" /> My Event Passes &amp; Bookings
                 </h2>
                 <span className="bg-white px-3 py-1 rounded-full text-xs font-bold text-gray-700 border border-gray-200 shadow-sm">
                     {bookings.length} {bookings.length === 1 ? 'Booking' : 'Bookings'}
@@ -307,9 +307,9 @@ const UserDashboard = () => {
                                                 <span className="text-gray-500 font-medium">Date:</span>
                                                 <span className="font-semibold text-gray-800">{new Date(booking.inviteId.date).toLocaleDateString()}</span>
                                             </p>
-                                            <p className="flex justify-between">
-                                                <span className="text-gray-500 font-medium">Location:</span>
-                                                <span className="font-semibold text-gray-800">{booking.inviteId.location}</span>
+                                            <p className="flex justify-between gap-3">
+                                                <span className="text-gray-500 font-medium shrink-0">Location:</span>
+                                                <span className="font-semibold text-gray-800 text-right break-words min-w-0">{booking.inviteId.location}</span>
                                             </p>
                                             <p className="flex justify-between">
                                                 <span className="text-gray-500 font-medium">Amount:</span>

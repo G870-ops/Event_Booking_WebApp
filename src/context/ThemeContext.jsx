@@ -116,16 +116,14 @@ export const VIDEO_PRESETS = [
     {
         id: 'vid-yt-cybercity',
         name: 'Neo City Ambient Loop',
-        // Yahan parameters add kiye hain (mute=0)
-        source: 'https://www.youtube.com/watch?v=5qap5aO4i9A&autoplay=1&mute=0&loop=1&playlist=5qap5aO4i9A',
+        source: 'https://www.youtube.com/watch?v=5qap5aO4i9A',
         category: 'Tech',
         tag: 'YouTube 4K'
     },
     {
         id: 'vid-yt-motion',
         name: 'Deep Cosmos Starfield',
-        // Yahan bhi parameters add kiye hain (mute=0)
-        source: 'https://www.youtube.com/watch?v=jfKfPfyJRdk&autoplay=1&mute=0&loop=1&playlist=jfKfPfyJRdk',
+        source: 'https://www.youtube.com/watch?v=jfKfPfyJRdk',
         category: 'Art',
         tag: 'YouTube Stream'
     },
