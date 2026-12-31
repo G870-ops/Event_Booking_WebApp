@@ -291,6 +291,7 @@ const AdminDashboard = () => {
     const [invites, setInvites] = useState([]);
     const [bookings, setBookings] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState('');
     const [tab, setTab] = useState('overview');
     const [notice, setNotice] = useState('');
 
@@ -342,16 +343,34 @@ const AdminDashboard = () => {
     }, [user, navigate]);
 
     const fetchData = async () => {
+        setLoadError('');
         try {
-            const [invitesRes, bookingsRes] = await Promise.all([
+            const [invitesRes, bookingsRes] = await Promise.allSettled([
                 api.get('/invites'),
                 api.get('/bookings/my') // Admin gets all bookings
             ]);
-            setInvites(invitesRes.data);
-            setBookings(bookingsRes.data);
-            if (!waitlistEventId && invitesRes.data[0]) setWaitlistEventId(invitesRes.data[0]._id);
+
+            if (invitesRes.status === 'fulfilled') {
+                const list = Array.isArray(invitesRes.value.data) ? invitesRes.value.data : [];
+                setInvites(list);
+                if (!waitlistEventId && list[0]) setWaitlistEventId(list[0]._id);
+            }
+            if (bookingsRes.status === 'fulfilled') {
+                setBookings(Array.isArray(bookingsRes.value.data) ? bookingsRes.value.data : []);
+            }
+
+            const firstErr = [invitesRes, bookingsRes].find(r => r.status === 'rejected')?.reason;
+            if (firstErr) {
+                const status = firstErr.response?.status;
+                if (status === 401 || status === 403) {
+                    setLoadError('Admin session expired or unauthorized. Please sign in again with your Admin account.');
+                } else {
+                    setLoadError(firstErr.response?.data?.error || firstErr.response?.data?.message || 'Backend server did not respond. Please check your backend deployment and retry.');
+                }
+            }
         } catch (error) {
             console.error('Error fetching admin data', error);
+            setLoadError('Failed to connect to backend server.');
         } finally {
             setLoading(false);
         }
@@ -516,6 +535,20 @@ const AdminDashboard = () => {
             {notice && (
                 <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-semibold p-3 rounded-xl mb-6">
                     {notice}
+                </div>
+            )}
+
+            {loadError && (
+                <div className="bg-red-50 border border-red-200 text-red-700 text-sm font-semibold p-4 rounded-xl mb-6 flex flex-wrap items-center justify-between gap-3">
+                    <span>{loadError}</span>
+                    <div className="flex gap-2">
+                        <button onClick={fetchData} className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold">
+                            Retry
+                        </button>
+                        <button onClick={() => navigate('/login')} className="px-3 py-1.5 rounded-lg bg-white border border-red-300 text-red-700 hover:bg-red-100 text-xs font-bold">
+                            Re-login
+                        </button>
+                    </div>
                 </div>
             )}
 
