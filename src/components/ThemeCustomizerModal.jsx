@@ -111,7 +111,7 @@ const ThemeCustomizerModal = () => {
 
     return (
         <div 
-            className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 transition-all animate-in fade-in duration-200"
+            className="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 transition-all animate-in fade-in duration-200"
             onClick={() => {
                 setIsCustomizerOpen(false);
                 setActiveEvent(null);
@@ -178,10 +178,10 @@ const ThemeCustomizerModal = () => {
                 )}
 
                 {/* MODAL NAVIGATION TABS */}
-                <div className="flex overflow-x-auto border-b border-slate-800 bg-slate-950/50 p-2 gap-1.5 no-scrollbar shrink-0 text-xs font-semibold">
+                <div className="flex flex-wrap border-b border-slate-800 bg-slate-950/50 p-2 gap-1.5 shrink-0 text-[11px] sm:text-xs font-semibold">
                     <button
                         onClick={() => setActiveTab('events')}
-                        className={`flex items-center gap-2 px-3.5 py-2 rounded-xl transition shrink-0 ${
+                        className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl transition shrink-0 ${
                             activeTab === 'events' 
                                 ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20' 
                                 : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
@@ -191,7 +191,7 @@ const ThemeCustomizerModal = () => {
                     </button>
                     <button
                         onClick={() => setActiveTab('video')}
-                        className={`flex items-center gap-2 px-3.5 py-2 rounded-xl transition shrink-0 ${
+                        className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl transition shrink-0 ${
                             activeTab === 'video' 
                                 ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20' 
                                 : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
@@ -201,7 +201,7 @@ const ThemeCustomizerModal = () => {
                     </button>
                     <button
                         onClick={() => setActiveTab('image')}
-                        className={`flex items-center gap-2 px-3.5 py-2 rounded-xl transition shrink-0 ${
+                        className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl transition shrink-0 ${
                             activeTab === 'image' 
                                 ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20' 
                                 : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
@@ -211,7 +211,7 @@ const ThemeCustomizerModal = () => {
                     </button>
                     <button
                         onClick={() => setActiveTab('gradient')}
-                        className={`flex items-center gap-2 px-3.5 py-2 rounded-xl transition shrink-0 ${
+                        className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl transition shrink-0 ${
                             activeTab === 'gradient' 
                                 ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20' 
                                 : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
@@ -221,13 +221,13 @@ const ThemeCustomizerModal = () => {
                     </button>
                     <button
                         onClick={() => setActiveTab('adjust')}
-                        className={`flex items-center gap-2 px-3.5 py-2 rounded-xl transition shrink-0 ${
+                        className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl transition shrink-0 ${
                             activeTab === 'adjust' 
                                 ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20' 
                                 : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
                         }`}
                     >
-                        <FaSlidersH /> Aesthetic Controls
+                        <FaSlidersH /> Controls
                     </button>
                 </div>
 

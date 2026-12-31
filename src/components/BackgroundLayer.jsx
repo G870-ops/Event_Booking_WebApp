@@ -66,7 +66,7 @@ const BackgroundLayer = () => {
 
     return (
         <div 
-            className="fixed inset-0 -z-20 pointer-events-none overflow-hidden select-none"
+            className="fixed inset-0 z-0 pointer-events-none overflow-hidden select-none"
             aria-hidden="true"
         >
             {/* 1. MEDIA LAYER (Video, Image, Gradient, or Default) */}
@@ -157,7 +157,11 @@ const BackgroundLayer = () => {
             <div 
                 className="absolute inset-0 w-full h-full transition-all duration-500"
                 style={{
-                    backgroundColor: `rgba(11, 15, 25, ${themeConfig.opacity !== undefined ? themeConfig.opacity : 0.70})`,
+                    backgroundColor: `rgba(11, 15, 25, ${
+                        themeConfig.type === 'gradient' || themeConfig.type === 'default'
+                            ? Math.min(0.28, (themeConfig.opacity !== undefined ? themeConfig.opacity : 0.70) * 0.35)
+                            : (themeConfig.opacity !== undefined ? themeConfig.opacity : 0.70)
+                    })`,
                     backdropFilter: themeConfig.blur ? `blur(${themeConfig.blur}px)` : 'none',
                     WebkitBackdropFilter: themeConfig.blur ? `blur(${themeConfig.blur}px)` : 'none'
                 }}
