@@ -367,8 +367,18 @@ const InviteDetail = () => {
             <div className="max-w-4xl mx-auto bg-slate-900/60 border border-slate-800 rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl backdrop-blur-md relative z-10">
                 <div className="min-h-[16rem] sm:h-72 md:h-96 relative bg-slate-950 flex flex-col justify-end">
                     <img 
-                        src={invite.imageUrl || invite.image} 
+                        src={
+                            (invite.imageUrl || invite.image || '').includes('photo-1547891654-e66ed7edd96c')
+                                ? 'https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&q=80&w=800'
+                                : (invite.imageUrl || invite.image || '').includes('photo-1561059488-916d69792237')
+                                    ? 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&q=80&w=800'
+                                    : (invite.imageUrl || invite.image)
+                        } 
                         alt={invite.title} 
+                        onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?auto=format&fit=crop&q=80&w=800';
+                        }}
                         className="absolute inset-0 w-full h-full object-cover"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent opacity-95"></div>

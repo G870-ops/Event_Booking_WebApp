@@ -1,21 +1,28 @@
-import { useState } from 'react';
+import { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
-import InviteDetail from './pages/InviteDetail';
-import Login from './pages/Login'; 
-import Register from './pages/Register';
-import UserDashboard from './pages/UserDashboard';
-import AdminDashboard from './pages/AdminDashboard';
-import PaymentSuccess from './pages/PaymentSuccess';
-import PaymentFailed from './pages/PaymentFailed';
-import EventHub from './pages/EventHub';
-import CheckInStation from './pages/CheckInStation';
-import AnalyticsDashboard from './pages/AnalyticsDashboard';
 import BackgroundLayer from './components/BackgroundLayer';
-import ThemeCustomizerModal from './components/ThemeCustomizerModal';
 import FloatingThemeButton from './components/FloatingThemeButton';
 import MobileBottomNav from './components/MobileBottomNav';
+
+const InviteDetail = lazy(() => import('./pages/InviteDetail'));
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const UserDashboard = lazy(() => import('./pages/UserDashboard'));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+const PaymentSuccess = lazy(() => import('./pages/PaymentSuccess'));
+const PaymentFailed = lazy(() => import('./pages/PaymentFailed'));
+const EventHub = lazy(() => import('./pages/EventHub'));
+const CheckInStation = lazy(() => import('./pages/CheckInStation'));
+const AnalyticsDashboard = lazy(() => import('./pages/AnalyticsDashboard'));
+const ThemeCustomizerModal = lazy(() => import('./components/ThemeCustomizerModal'));
+
+const PageLoader = () => (
+    <div className="min-h-[60vh] flex items-center justify-center text-indigo-400 text-xs font-bold tracking-widest uppercase">
+        Loading INVITOR...
+    </div>
+);
 
 function App() {
     return (
@@ -29,20 +36,22 @@ function App() {
 
                 {/* Main Content Area */}
                 <main className="flex-grow relative z-10 pb-20 md:pb-0">
-                    <Routes>
-                        <Route path="/" element={<Home />} />
-                        <Route path="/invites/:id" element={<InviteDetail />} />
-                        <Route path="/login" element={<Login />} />
-                        <Route path="/register" element={<Register />} />
-                        <Route path="/dashboard" element={<UserDashboard />} />
-                        <Route path="/admin" element={<AdminDashboard />} />
-                        <Route path="/events/:id/hub" element={<EventHub />} />
-                        <Route path="/admin/checkin" element={<CheckInStation />} />
-                        <Route path="/admin/analytics" element={<AnalyticsDashboard />} />
-                        <Route path="/payment-success" element={<PaymentSuccess />} />
-                        <Route path="/payment-failed" element={<PaymentFailed />} />
-                        <Route path="*" element={<h1 className="text-3xl font-bold text-center mt-20 text-white">404 - Page Not Found</h1>} />
-                    </Routes>
+                    <Suspense fallback={<PageLoader />}>
+                        <Routes>
+                            <Route path="/" element={<Home />} />
+                            <Route path="/invites/:id" element={<InviteDetail />} />
+                            <Route path="/login" element={<Login />} />
+                            <Route path="/register" element={<Register />} />
+                            <Route path="/dashboard" element={<UserDashboard />} />
+                            <Route path="/admin" element={<AdminDashboard />} />
+                            <Route path="/events/:id/hub" element={<EventHub />} />
+                            <Route path="/admin/checkin" element={<CheckInStation />} />
+                            <Route path="/admin/analytics" element={<AnalyticsDashboard />} />
+                            <Route path="/payment-success" element={<PaymentSuccess />} />
+                            <Route path="/payment-failed" element={<PaymentFailed />} />
+                            <Route path="*" element={<h1 className="text-3xl font-bold text-center mt-20 text-white">404 - Page Not Found</h1>} />
+                        </Routes>
+                    </Suspense>
                 </main>
 
                 {/* Mobile App Bottom Navigation Bar */}
@@ -52,7 +61,9 @@ function App() {
                 <FloatingThemeButton />
 
                 {/* Full Live Theme & Video Background Customizer Modal */}
-                <ThemeCustomizerModal />
+                <Suspense fallback={null}>
+                    <ThemeCustomizerModal />
+                </Suspense>
             </div>
         </Router>
     );

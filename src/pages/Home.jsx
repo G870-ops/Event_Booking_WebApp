@@ -247,12 +247,46 @@ const Home = () => {
         }
     }, [search, selectedCategory, selectedPriceRange, selectedLocation, selectedDateFilter, customDate, sortBy, invites]);
 
+    const getEventImage = (inv) => {
+        const raw = inv?.imageUrl || inv?.image || '';
+        const title = (inv?.title || '').toLowerCase();
+        if (raw.includes('photo-1547891654-e66ed7edd96c') || title.includes('digital canvas') || title.includes('crypto-art')) {
+            return 'https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&q=80&w=800';
+        }
+        if (raw.includes('photo-1561059488-916d69792237') || title.includes('street art') || title.includes('mural')) {
+            return 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&q=80&w=800';
+        }
+        return raw || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&q=80&w=800';
+    };
+
+    const getFallbackImage = (inv) => {
+        const title = (inv?.title || '').toLowerCase();
+        if (title.includes('digital canvas') || title.includes('crypto-art')) {
+            return 'https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&q=80&w=800';
+        }
+        if (title.includes('street art') || title.includes('mural')) {
+            return 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&q=80&w=800';
+        }
+        return 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?auto=format&fit=crop&q=80&w=800';
+    };
+
     const fetchInvites = async () => {
-        setLoading(true);
+        try {
+            const cached = sessionStorage.getItem('invitor_invites_cache_v1');
+            if (cached) {
+                const parsed = JSON.parse(cached);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    setInvites(parsed);
+                    setLoading(false);
+                }
+            }
+        } catch (_) {}
+
         try {
             // Fetch everything, filtering is handled client-side for absolute responsiveness
             const { data } = await api.get('/invites');
             setInvites(data);
+            try { sessionStorage.setItem('invitor_invites_cache_v1', JSON.stringify(data)); } catch (_) {}
         } catch (error) {
             console.error('Error fetching invites:', error);
         } finally {
@@ -863,9 +897,13 @@ const Home = () => {
                                 {/* Thumbnail Header */}
                                 <div className="h-48 bg-slate-950 overflow-hidden relative">
                                     <img 
-                                        src={invite.imageUrl || invite.image} 
+                                        src={getEventImage(invite)} 
                                         alt={invite.title} 
-                                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 filter brightness-95 group-hover:brightness-100" 
+                                        onError={(e) => {
+                                            e.currentTarget.onerror = null;
+                                            e.currentTarget.src = getFallbackImage(invite);
+                                        }}
+                                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 filter brightness-95 group-hover:brightness-100" 
                                         loading="lazy"
                                     />
                                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent opacity-80"></div>
@@ -1345,8 +1383,12 @@ const Home = () => {
                             <>
                                 <div className="h-56 relative bg-slate-950">
                                     <img 
-                                        src={quickViewInvite.imageUrl || quickViewInvite.image} 
+                                        src={getEventImage(quickViewInvite)} 
                                         alt={quickViewInvite.title} 
+                                        onError={(e) => {
+                                            e.currentTarget.onerror = null;
+                                            e.currentTarget.src = getFallbackImage(quickViewInvite);
+                                        }}
                                         className="w-full h-full object-cover"
                                     />
                                     <div className="absolute inset-0 bg-gradient-to-t from-slate-900 to-transparent"></div>
