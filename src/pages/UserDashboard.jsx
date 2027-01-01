@@ -101,6 +101,7 @@ const UserDashboard = () => {
     const navigate = useNavigate();
     const [bookings, setBookings] = useState([]);
     const [waitlist, setWaitlist] = useState([]);
+    const [myRefunds, setMyRefunds] = useState({});
     const [loading, setLoading] = useState(true);
 
     // Modals
@@ -144,8 +145,18 @@ const UserDashboard = () => {
 
     const fetchBookings = async () => {
         try {
-            const { data } = await api.get('/bookings/my');
-            setBookings(data);
+            const [bRes, rRes] = await Promise.allSettled([
+                api.get('/bookings/my'),
+                api.get('/refunds/my')
+            ]);
+            if (bRes.status === 'fulfilled') setBookings(bRes.value.data);
+            if (rRes.status === 'fulfilled' && Array.isArray(rRes.value.data)) {
+                const map = {};
+                for (const r of rRes.value.data) {
+                    map[String(r.bookingId)] = r;
+                }
+                setMyRefunds(map);
+            }
         } catch (error) {
             console.error('Error fetching bookings', error);
         } finally {
@@ -327,10 +338,30 @@ const UserDashboard = () => {
                                                     <span className="font-bold text-green-600">{new Date(booking.checkedInAt).toLocaleString()}</span>
                                                 </p>
                                             )}
+                                            {booking.seatId && (
+                                                <p className="flex justify-between gap-3">
+                                                    <span className="text-gray-500 font-medium shrink-0">Seats:</span>
+                                                    <span className="font-mono font-bold text-indigo-700 text-right">{booking.seatId}</span>
+                                                </p>
+                                            )}
                                             {booking.paymentMethod && booking.paymentMethod !== 'free' && (
                                                 <p className="flex justify-between">
                                                     <span className="text-gray-500 font-medium">Channel:</span>
                                                     <span className="font-bold text-indigo-600 uppercase text-[10px]">{booking.paymentMethod}</span>
+                                                </p>
+                                            )}
+                                            {myRefunds[String(booking._id)] && (
+                                                <p className="flex justify-between items-center pt-1 border-t border-gray-200">
+                                                    <span className="text-gray-500 font-medium">Refund Status:</span>
+                                                    <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase ${
+                                                        myRefunds[String(booking._id)].status === 'approved'
+                                                            ? 'bg-emerald-100 text-emerald-700'
+                                                            : myRefunds[String(booking._id)].status === 'rejected'
+                                                                ? 'bg-red-100 text-red-700'
+                                                                : 'bg-amber-100 text-amber-700'
+                                                    }`}>
+                                                        {myRefunds[String(booking._id)].status} (₹{myRefunds[String(booking._id)].amount})
+                                                    </span>
                                                 </p>
                                             )}
                                         </div>

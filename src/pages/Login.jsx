@@ -127,6 +127,54 @@ const Login = () => {
                     </button>
                 </form>
 
+                {!showOTP && (
+                    <div className="mt-6 pt-5 border-t border-slate-800/80">
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 text-center mb-3">
+                            Instant 1-Click Demo Access (For Reviewers)
+                        </p>
+                        <div className="grid grid-cols-2 gap-2.5">
+                            <button
+                                type="button"
+                                disabled={loading}
+                                onClick={async () => {
+                                    setLoading(true);
+                                    setError('');
+                                    try {
+                                        const data = await login('user@invitor.com', 'password123');
+                                        navigate(data.role === 'admin' ? '/admin' : '/dashboard');
+                                    } catch (err) {
+                                        setError(err.message || err);
+                                    } finally {
+                                        setLoading(false);
+                                    }
+                                }}
+                                className="px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs font-bold text-slate-200 transition cursor-pointer disabled:opacity-50"
+                            >
+                                Demo User
+                            </button>
+                            <button
+                                type="button"
+                                disabled={loading}
+                                onClick={async () => {
+                                    setLoading(true);
+                                    setError('');
+                                    try {
+                                        const data = await login('admin@invitor.com', 'password123');
+                                        navigate(data.role === 'admin' ? '/admin' : '/dashboard');
+                                    } catch (err) {
+                                        setError(err.message || err);
+                                    } finally {
+                                        setLoading(false);
+                                    }
+                                }}
+                                className="px-3 py-2.5 rounded-xl bg-indigo-950/60 hover:bg-indigo-900/60 border border-indigo-700/60 text-xs font-bold text-indigo-300 transition cursor-pointer disabled:opacity-50"
+                            >
+                                Demo Admin
+                            </button>
+                        </div>
+                    </div>
+                )}
+
                 <p className="text-center mt-8 text-slate-400 text-xs font-semibold">
                     New to the network? 
                     <Link to="/register" className="text-indigo-400 font-bold hover:underline ml-1">Create account</Link>

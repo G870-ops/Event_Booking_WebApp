@@ -291,7 +291,7 @@ const PaymentCheckoutModal = ({
                         </div>
 
                         {/* Payment Method Tabs */}
-                        <div className="grid grid-cols-3 gap-2 p-1 bg-slate-950 border border-slate-800 rounded-xl">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1 bg-slate-950 border border-slate-800 rounded-xl">
                             <button
                                 type="button"
                                 onClick={() => { setSelectedTab('stripe'); setError(''); }}
@@ -302,7 +302,19 @@ const PaymentCheckoutModal = ({
                                 }`}
                             >
                                 <FaCreditCard />
-                                <span>Stripe / Card</span>
+                                <span>Card</span>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => { setSelectedTab('razorpay'); setError(''); }}
+                                className={`py-2.5 px-2 rounded-lg text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1.5 transition cursor-pointer ${
+                                    selectedTab === 'razorpay'
+                                        ? 'bg-blue-600 text-white shadow-md'
+                                        : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                                }`}
+                            >
+                                <FaLock />
+                                <span>Razorpay</span>
                             </button>
                             <button
                                 type="button"
@@ -571,6 +583,36 @@ const PaymentCheckoutModal = ({
                                     )}
                                 </button>
                             </form>
+                        )}
+
+                        {selectedTab === 'razorpay' && (
+                            <div className="space-y-4">
+                                <div className="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl p-4">
+                                    <div>
+                                        <p className="text-sm font-black text-white">Razorpay Test Gateway</p>
+                                        <p className="text-[11px] text-slate-400 mt-0.5">Instant sandbox payment verification</p>
+                                    </div>
+                                    <span className="px-2.5 py-1 rounded-lg bg-blue-950 border border-blue-700 text-blue-300 text-[10px] font-black uppercase">Test Mode</span>
+                                </div>
+                                <button
+                                    type="button"
+                                    disabled={isProcessing}
+                                    onClick={() => handleCompletePayment('razorpay', {
+                                        reference: `pay_test_${Math.random().toString(36).substring(2, 11)}`
+                                    })}
+                                    className="w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-bold py-3.5 rounded-xl transition shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2 text-sm cursor-pointer"
+                                >
+                                    {isProcessing ? (
+                                        <>
+                                            <FaSpinner className="animate-spin" /> Authorizing Razorpay Test...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <FaLock size={12} /> Pay ₹{amount} via Razorpay (Test)
+                                        </>
+                                    )}
+                                </button>
+                            </div>
                         )}
                     </div>
                 )}

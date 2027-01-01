@@ -86,6 +86,9 @@ const InviteDetail = () => {
     const [waitBusy, setWaitBusy] = useState(false);
     const [notice, setNotice] = useState('');
     const [bookingAmount, setBookingAmount] = useState(null);
+    const [bookedSeats, setBookedSeats] = useState([]);
+    const [selectedSeats, setSelectedSeats] = useState([]);
+    const [razorpayMethod, setRazorpayMethod] = useState('upi');
     
     useEffect(() => {
         const fetchInviteDetails = async () => {
@@ -100,6 +103,13 @@ const InviteDetail = () => {
             }
         };
         fetchInviteDetails();
+        api.get(`/events/${id}/engagement`)
+            .then(({ data }) => {
+                if (Array.isArray(data?.seats)) {
+                    setBookedSeats(data.seats.map(s => s.seatId));
+                }
+            })
+            .catch(() => {});
     }, [id]);
 
     // Live pricing quote (surge + tiers + group discount + currency)
@@ -201,7 +211,8 @@ const InviteDetail = () => {
                 otp: otp,
                 tierId: tierId || '',
                 quantity,
-                currency: currency || undefined
+                currency: currency || undefined,
+                selectedSeats
             });
 
             const newBookingId = data.bookingId;
@@ -296,6 +307,9 @@ const InviteDetail = () => {
             } else if (selectedPaymentMethod === 'upi') {
                 paymentMethod = 'upi_qr';
                 reference = upiUtr ? `UTR_${upiUtr}` : `UPI_${Date.now()}`;
+            } else if (selectedPaymentMethod === 'razorpay') {
+                paymentMethod = 'razorpay';
+                reference = `pay_test_${Math.random().toString(36).substring(2, 11)}`;
             }
 
             if (!currentBookingId) {
@@ -432,6 +446,83 @@ const InviteDetail = () => {
                             >
                                 ← General admission (base price)
                             </button>
+                        </div>
+                    )}
+
+                    {/* Movie-style Seat Selection */}
+                    {invite.availableSeats > 0 && (
+                        <div className="mb-8 bg-slate-950/60 border border-slate-800 rounded-2xl p-4 sm:p-5">
+                            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                                <div>
+                                    <span className="text-xs text-slate-300 font-bold uppercase tracking-wider block">Select Your Seats</span>
+                                    <span className="text-[11px] text-slate-500">Click available seats to pick your spots (optional)</span>
+                                </div>
+                                <div className="flex flex-wrap items-center gap-3 text-[10px] font-bold text-slate-400">
+                                    <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-slate-800 border border-slate-600"></span> Available</span>
+                                    <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-indigo-600 border border-indigo-400"></span> Selected</span>
+                                    <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-rose-600 border border-rose-500"></span> Booked</span>
+                                </div>
+                            </div>
+
+                            <div className="mx-auto w-3/4 max-w-sm text-center text-[9px] font-black uppercase tracking-[0.35em] text-slate-500 bg-slate-900 border border-slate-800 rounded-md py-1.5 mb-4">
+                                STAGE / SCREEN
+                            </div>
+
+                            <div className="overflow-x-auto pb-2">
+                                <div className="flex flex-col gap-2 min-w-max mx-auto w-max">
+                                    {['A', 'B', 'C', 'D'].map(row => (
+                                        <div key={row} className="flex items-center gap-1.5 sm:gap-2">
+                                            <span className="w-5 text-[10px] font-bold text-slate-500 text-center">{row}</span>
+                                            {[1, 2, 3, 4, 5, 6, 7, 8].map(num => {
+                                                const seatCode = `${row}${num}`;
+                                                const isBooked = bookedSeats.includes(seatCode);
+                                                const isSelected = selectedSeats.includes(seatCode);
+                                                return (
+                                                    <button
+                                                        key={seatCode}
+                                                        type="button"
+                                                        disabled={isBooked}
+                                                        onClick={() => {
+                                                            setSelectedSeats(prev => {
+                                                                const next = prev.includes(seatCode)
+                                                                    ? prev.filter(s => s !== seatCode)
+                                                                    : (prev.length < 10 ? [...prev, seatCode] : prev);
+                                                                setQuantity(Math.max(1, next.length));
+                                                                return next;
+                                                            });
+                                                        }}
+                                                        title={isBooked ? `${seatCode} — Booked` : isSelected ? `${seatCode} — Selected` : `Select seat ${seatCode}`}
+                                                        className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-[10px] font-bold border transition flex items-center justify-center ${
+                                                            isBooked
+                                                                ? 'bg-rose-600/80 border-rose-500 text-white cursor-not-allowed opacity-85'
+                                                                : isSelected
+                                                                    ? 'bg-indigo-600 border-indigo-400 text-white shadow-md shadow-indigo-600/40 scale-105'
+                                                                    : 'bg-slate-900 border-slate-700 text-slate-400 hover:border-indigo-500 hover:text-white cursor-pointer'
+                                                        }`}
+                                                    >
+                                                        {seatCode}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {selectedSeats.length > 0 && (
+                                <div className="mt-3 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+                                    <span className="text-slate-400">
+                                        Selected Seats: <strong className="text-indigo-400 font-mono">{selectedSeats.join(', ')}</strong>
+                                    </span>
+                                    <button
+                                        type="button"
+                                        onClick={() => { setSelectedSeats([]); setQuantity(1); }}
+                                        className="text-[11px] font-bold text-slate-500 hover:text-white"
+                                    >
+                                        Clear seats
+                                    </button>
+                                </div>
+                            )}
                         </div>
                     )}
 
@@ -648,15 +739,16 @@ const InviteDetail = () => {
                                 </div>
 
                                 {/* Payment Method Selector tabs */}
-                                <div className="grid grid-cols-2 gap-2 p-1 bg-slate-950 border border-slate-800/80 rounded-xl">
+                                <div className="grid grid-cols-3 gap-2 p-1 bg-slate-950 border border-slate-800/80 rounded-xl">
                                     {[
-                                        { id: 'card', label: 'Card Payment', icon: <FaCreditCard /> },
-                                        { id: 'upi', label: 'UPI Scan', icon: <FaQrcode /> }
+                                        { id: 'card', label: 'Card', icon: <FaCreditCard /> },
+                                        { id: 'upi', label: 'UPI Scan', icon: <FaQrcode /> },
+                                        { id: 'razorpay', label: 'Razorpay', icon: <FaLock /> }
                                     ].map(method => (
                                         <button
                                             key={method.id}
                                             onClick={() => setSelectedPaymentMethod(method.id)}
-                                            className={`py-2.5 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-2 transition ${
+                                            className={`py-2.5 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition ${
                                                 selectedPaymentMethod === method.id 
                                                     ? 'bg-indigo-600 text-white' 
                                                     : 'text-slate-400 hover:text-white hover:bg-slate-900'
@@ -714,6 +806,42 @@ const InviteDetail = () => {
                                                     className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-xs text-white placeholder-slate-600 outline-none focus:border-indigo-500 font-mono"
                                                 />
                                             </div>
+                                        </div>
+                                    )}
+
+                                    {/* 3. Razorpay Test Checkout */}
+                                    {selectedPaymentMethod === 'razorpay' && (
+                                        <div className="space-y-4 py-2">
+                                            <div className="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-xl p-3">
+                                                <div>
+                                                    <p className="text-xs font-black text-white">Razorpay Test Checkout</p>
+                                                    <p className="text-[10px] text-slate-400">Sandbox Mode • Instant Pass Confirmation</p>
+                                                </div>
+                                                <span className="px-2 py-0.5 rounded bg-blue-950 border border-blue-700 text-blue-300 text-[10px] font-bold">TEST MODE</span>
+                                            </div>
+                                            <div className="grid grid-cols-3 gap-2">
+                                                {[
+                                                    { id: 'upi', label: 'UPI / QR' },
+                                                    { id: 'card', label: 'Test Card' },
+                                                    { id: 'netbanking', label: 'Netbanking' }
+                                                ].map(opt => (
+                                                    <button
+                                                        key={opt.id}
+                                                        type="button"
+                                                        onClick={() => setRazorpayMethod(opt.id)}
+                                                        className={`py-2 px-2 rounded-lg text-[11px] font-bold border transition ${
+                                                            razorpayMethod === opt.id
+                                                                ? 'bg-blue-600 border-blue-500 text-white'
+                                                                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+                                                        }`}
+                                                    >
+                                                        {opt.label}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                            <p className="text-[11px] text-slate-400 text-center">
+                                                Click <strong>Authorize Payment</strong> below to simulate Razorpay ({razorpayMethod.toUpperCase()}) test transaction.
+                                            </p>
                                         </div>
                                     )}
 

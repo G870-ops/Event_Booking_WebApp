@@ -52,6 +52,9 @@ const Home = () => {
     const [search, setSearch] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('All');
     const [selectedPriceRange, setSelectedPriceRange] = useState('All');
+    const [selectedLocation, setSelectedLocation] = useState('All');
+    const [selectedDateFilter, setSelectedDateFilter] = useState('All');
+    const [customDate, setCustomDate] = useState('');
     const [sortBy, setSortBy] = useState('date_asc');
 
     // UI state interactions
@@ -176,6 +179,33 @@ const Home = () => {
             result = result.filter(inv => inv.category === selectedCategory);
         }
 
+        // Location / City Filter
+        if (selectedLocation !== 'All') {
+            result = result.filter(inv => inv.location === selectedLocation);
+        }
+
+        // Date Filter
+        if (customDate) {
+            result = result.filter(inv => inv.date && new Date(inv.date).toISOString().slice(0, 10) === customDate);
+        } else if (selectedDateFilter !== 'All') {
+            const now = new Date();
+            const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            result = result.filter(inv => {
+                if (!inv.date) return false;
+                const d = new Date(inv.date);
+                if (selectedDateFilter === 'Today') {
+                    return d >= startOfToday && d < new Date(startOfToday.getTime() + 86400000);
+                }
+                if (selectedDateFilter === 'ThisWeek') {
+                    return d >= startOfToday && d <= new Date(startOfToday.getTime() + 7 * 86400000);
+                }
+                if (selectedDateFilter === 'ThisMonth') {
+                    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+                }
+                return true;
+            });
+        }
+
         // Price Filter
         if (selectedPriceRange !== 'All') {
             if (selectedPriceRange === 'Free') {
@@ -215,7 +245,7 @@ const Home = () => {
         } else {
             setSearchSuggestions([]);
         }
-    }, [search, selectedCategory, selectedPriceRange, sortBy, invites]);
+    }, [search, selectedCategory, selectedPriceRange, selectedLocation, selectedDateFilter, customDate, sortBy, invites]);
 
     const fetchInvites = async () => {
         setLoading(true);
@@ -417,11 +447,15 @@ const Home = () => {
         setSearch('');
         setSelectedCategory('All');
         setSelectedPriceRange('All');
+        setSelectedLocation('All');
+        setSelectedDateFilter('All');
+        setCustomDate('');
         setSortBy('date_asc');
     };
 
-    // Calculate categories dynamically based on actual database entries
+    // Calculate categories & locations dynamically based on actual database entries
     const categories = ['All', ...new Set(invites.map(inv => inv.category).filter(Boolean))];
+    const locations = ['All', ...new Set(invites.map(inv => inv.location).filter(Boolean))];
 
     // Helper functions for aesthetics mapping
     const getCategoryIcon = (category) => {
@@ -694,8 +728,48 @@ const Home = () => {
                         ))}
                     </div>
 
-                    {/* Sorting Select and Clear Filters Button */}
-                    <div className="flex items-center gap-3 w-full md:w-auto justify-between sm:justify-end">
+                    {/* Sorting Select, Location, Date and Clear Filters Button */}
+                    <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto justify-start sm:justify-end">
+                        <div className="relative flex items-center bg-slate-800 border border-slate-700/50 rounded-xl px-3 py-1.5 group shrink-0 max-w-[180px]">
+                            <FaMapMarkerAlt className="text-indigo-400 mr-1.5 shrink-0" size={11} />
+                            <select
+                                value={selectedLocation}
+                                onChange={(e) => setSelectedLocation(e.target.value)}
+                                className="bg-transparent text-xs font-bold text-white pr-5 outline-none appearance-none cursor-pointer truncate w-full"
+                                aria-label="Filter by city or venue"
+                            >
+                                <option value="All" className="bg-slate-900 text-white">All Cities</option>
+                                {locations.filter(l => l !== 'All').map(loc => (
+                                    <option key={loc} value={loc} className="bg-slate-900 text-white">{loc}</option>
+                                ))}
+                            </select>
+                            <FaAngleDown className="absolute right-2.5 text-slate-400 pointer-events-none" size={10} />
+                        </div>
+
+                        <div className="relative flex items-center bg-slate-800 border border-slate-700/50 rounded-xl px-3 py-1.5 group shrink-0">
+                            <FaCalendarAlt className="text-indigo-400 mr-1.5 shrink-0" size={11} />
+                            <select
+                                value={selectedDateFilter}
+                                onChange={(e) => { setSelectedDateFilter(e.target.value); setCustomDate(''); }}
+                                className="bg-transparent text-xs font-bold text-white pr-5 outline-none appearance-none cursor-pointer"
+                                aria-label="Filter by date range"
+                            >
+                                <option value="All" className="bg-slate-900 text-white">Any Date</option>
+                                <option value="Today" className="bg-slate-900 text-white">Today</option>
+                                <option value="ThisWeek" className="bg-slate-900 text-white">This Week</option>
+                                <option value="ThisMonth" className="bg-slate-900 text-white">This Month</option>
+                            </select>
+                            <FaAngleDown className="absolute right-2.5 text-slate-400 pointer-events-none" size={10} />
+                        </div>
+
+                        <input
+                            type="date"
+                            value={customDate}
+                            onChange={(e) => { setCustomDate(e.target.value); setSelectedDateFilter('All'); }}
+                            className="bg-slate-800 border border-slate-700/50 rounded-xl px-2.5 py-1.5 text-xs font-bold text-white outline-none focus:border-indigo-500 cursor-pointer"
+                            title="Pick exact event date"
+                        />
+
                         <div className="relative flex items-center bg-slate-800 border border-slate-700/50 rounded-xl px-3 py-1.5 group shrink-0">
                             <span className="text-xs font-semibold text-slate-400 mr-2">Sort:</span>
                             <select
@@ -712,7 +786,7 @@ const Home = () => {
                             <FaAngleDown className="absolute right-3 text-slate-400 pointer-events-none group-hover:text-white transition-colors" size={10} />
                         </div>
 
-                        {(search || selectedCategory !== 'All' || selectedPriceRange !== 'All' || sortBy !== 'date_asc') && (
+                        {(search || selectedCategory !== 'All' || selectedPriceRange !== 'All' || selectedLocation !== 'All' || selectedDateFilter !== 'All' || customDate || sortBy !== 'date_asc') && (
                             <button
                                 onClick={resetFilters}
                                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-dashed border-slate-700 hover:border-slate-500 text-xs font-bold text-slate-400 hover:text-white transition group shrink-0"
