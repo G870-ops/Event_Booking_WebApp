@@ -1,6 +1,10 @@
-const CACHE_NAME = 'invitor-app-v1';
+const CACHE_NAME = 'invitor-app-v2';
+const PRECACHE_URLS = ['/', '/index.html', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {
+    event.waitUntil(
+        caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS).catch(() => {}))
+    );
     self.skipWaiting();
 });
 
@@ -18,10 +22,8 @@ self.addEventListener('fetch', (event) => {
     if (req.method !== 'GET') return;
 
     const url = new URL(req.url);
-    // Never intercept API calls
     if (url.pathname.startsWith('/api/')) return;
 
-    // For navigation requests (page refresh on /admin, /dashboard, etc.), fall back to /index.html if offline
     if (req.mode === 'navigate') {
         event.respondWith(
             fetch(req).catch(() => caches.match('/index.html'))
