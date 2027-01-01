@@ -15,6 +15,7 @@ import AnalyticsDashboard from './pages/AnalyticsDashboard';
 import BackgroundLayer from './components/BackgroundLayer';
 import ThemeCustomizerModal from './components/ThemeCustomizerModal';
 import FloatingThemeButton from './components/FloatingThemeButton';
+import MobileBottomNav from './components/MobileBottomNav';
 
 function App() {
     return (
@@ -27,7 +28,7 @@ function App() {
                 <Navbar />
 
                 {/* Main Content Area */}
-                <main className="flex-grow relative z-10">
+                <main className="flex-grow relative z-10 pb-20 md:pb-0">
                     <Routes>
                         <Route path="/" element={<Home />} />
                         <Route path="/invites/:id" element={<InviteDetail />} />
@@ -43,6 +44,9 @@ function App() {
                         <Route path="*" element={<h1 className="text-3xl font-bold text-center mt-20 text-white">404 - Page Not Found</h1>} />
                     </Routes>
                 </main>
+
+                {/* Mobile App Bottom Navigation Bar */}
+                <MobileBottomNav />
 
                 {/* Floating Theme / Video BG Launcher Button */}
                 <FloatingThemeButton />

@@ -1210,7 +1210,7 @@ const Home = () => {
             </footer>
 
             {/* Futuristic AI Matchmaker Chat Widget */}
-            <div className="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-40">
+            <div className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-40">
                 {/* Bubble Toggle Button */}
                 <button
                     onClick={() => setShowAIChat(!showAIChat)}
@@ -1222,7 +1222,7 @@ const Home = () => {
 
                 {/* AI Panel Sidebar */}
                 {showAIChat && (
-                    <div className="glass-panel border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-2xl fixed bottom-20 left-3 right-3 sm:left-auto sm:bottom-24 sm:right-6 sm:w-96 z-50 flex flex-col max-h-[70vh] sm:max-h-[500px] overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-200">
+                    <div className="glass-panel border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-2xl fixed bottom-36 left-3 right-3 md:left-auto md:bottom-24 md:right-6 md:w-96 z-50 flex flex-col max-h-[65vh] md:max-h-[500px] overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-200">
                         {/* Title Bar */}
                         <div className="flex items-center justify-between pb-3 border-b border-slate-800 mb-4 shrink-0">
                             <div className="flex items-center gap-2">
