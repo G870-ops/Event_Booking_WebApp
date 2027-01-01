@@ -46,8 +46,8 @@ const Navbar = () => {
                         to="/"
                         className="flex items-center gap-2.5 group"
                     >
-                        <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center shadow-lg shadow-indigo-600/30 group-hover:shadow-indigo-500/50 group-hover:bg-indigo-500 transition-all duration-200">
-                            <FaTicketAlt className="text-white text-sm" />
+                        <div className="w-8 h-8 rounded-lg overflow-hidden shadow-lg shadow-indigo-600/30 group-hover:shadow-indigo-500/50 transition-all duration-200 shrink-0">
+                            <img src="/favicon.svg" alt="INVITOR Logo" className="w-full h-full object-cover" />
                         </div>
                         <span className="text-white text-xl font-black tracking-tight font-display">
                             INVITOR
