@@ -1,4 +1,4 @@
-import React, { useContext, useState, useMemo } from 'react';
+import React, { useContext, useState, useMemo, useRef, useEffect } from 'react';
 import { ThemeContext, EVENT_THEME_PRESETS } from '../context/ThemeContext';
 
 export const getEmbedInfo = (url) => {
@@ -44,6 +44,20 @@ const BackgroundLayer = () => {
     const { themeConfig } = useContext(ThemeContext);
     const [videoFailed, setVideoFailed] = useState(false);
     const [imageFailed, setImageFailed] = useState(false);
+    const videoRef = useRef(null);
+
+    useEffect(() => {
+        const onVis = () => {
+            if (!videoRef.current) return;
+            if (document.hidden) {
+                videoRef.current.pause();
+            } else {
+                videoRef.current.play().catch(() => {});
+            }
+        };
+        document.addEventListener('visibilitychange', onVis);
+        return () => document.removeEventListener('visibilitychange', onVis);
+    }, []);
 
     const embedInfo = useMemo(() => {
         if (themeConfig.type === 'video') {
@@ -87,13 +101,15 @@ const BackgroundLayer = () => {
                         </div>
                     ) : (
                         <video
+                            ref={videoRef}
                             key={themeConfig.source}
                             autoPlay
                             loop
                             muted
                             playsInline
+                            preload="metadata"
                             onError={() => setVideoFailed(true)}
-                            className="w-full h-full object-cover transition-opacity duration-1000"
+                            className="w-full h-full object-cover transition-opacity duration-500"
                         >
                             <source src={themeConfig.source} type="video/mp4" />
                             <source src={themeConfig.source} type="video/webm" />

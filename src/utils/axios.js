@@ -18,6 +18,7 @@ if (!cleanHost || cleanHost.includes("localhost")) {
 
 const api = axios.create({
   baseURL,
+  timeout: 15000,
   headers: {
     "Content-Type": "application/json",
   },

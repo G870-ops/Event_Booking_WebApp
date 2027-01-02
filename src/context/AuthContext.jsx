@@ -8,9 +8,14 @@ export const AuthProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const userInfo = localStorage.getItem('userInfo');
-        if (userInfo) {
-            setUser(JSON.parse(userInfo));
+        try {
+            const userInfo = localStorage.getItem('userInfo');
+            if (userInfo) {
+                setUser(JSON.parse(userInfo));
+            }
+        } catch (err) {
+            localStorage.removeItem('userInfo');
+            localStorage.removeItem('token');
         }
         setLoading(false);
     }, []);

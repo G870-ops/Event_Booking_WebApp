@@ -46,6 +46,7 @@ const AnalyticsDashboard = () => {
     const [eventReport, setEventReport] = useState(null);
     const [reminders, setReminders] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState('');
     const [busy, setBusy] = useState(false);
     const [notice, setNotice] = useState('');
     const [broadcast, setBroadcast] = useState({ title: '', body: '' });
@@ -56,22 +57,37 @@ const AnalyticsDashboard = () => {
 
     const loadAll = useCallback(async () => {
         setLoading(true);
+        setLoadError('');
         try {
-            const [ov, fi, at, ev] = await Promise.all([
+            const [ov, fi, at, ev] = await Promise.allSettled([
                 api.get('/analytics/overview'),
                 api.get('/analytics/finance'),
                 api.get('/analytics/attendees'),
                 api.get('/invites')
             ]);
-            setOverview(ov.data);
-            setFinance(fi.data);
-            setAttendees(at.data);
-            setEvents(ev.data);
-            setEventId(prev => prev || (ev.data[0] && ev.data[0]._id) || '');
+
+            if (ov.status === 'fulfilled') setOverview(ov.value.data);
+            if (fi.status === 'fulfilled') setFinance(fi.value.data);
+            if (at.status === 'fulfilled') setAttendees(at.value.data);
+            if (ev.status === 'fulfilled' && Array.isArray(ev.value.data)) {
+                setEvents(ev.value.data);
+                setEventId(prev => prev || (ev.value.data[0] && ev.value.data[0]._id) || '');
+            }
+
+            const firstErr = [ov, fi, at, ev].find(r => r.status === 'rejected')?.reason;
+            if (firstErr) {
+                const status = firstErr.response?.status;
+                if (status === 401 || status === 403) {
+                    setLoadError('Admin session expired or unauthorized. Please sign in with your Admin account.');
+                } else {
+                    setLoadError(firstErr.response?.data?.error || 'Could not load live analytics from server. Tap Retry to try again.');
+                }
+            }
         } catch (err) {
             console.error('Analytics load failed', err);
+            setLoadError('Network error while loading analytics.');
         } finally {
-          setLoading(false);
+            setLoading(false);
         }
     }, []);
 
@@ -168,6 +184,26 @@ const AnalyticsDashboard = () => {
                 {notice && (
                     <div className="bg-emerald-950/40 border border-emerald-800 text-emerald-200 p-3 rounded-xl text-xs font-semibold mb-5 flex items-center gap-2">
                         <FaCheckCircle /> {notice}
+                    </div>
+                )}
+
+                {loadError && (
+                    <div className="bg-red-950/40 border border-red-800 text-red-200 p-4 rounded-xl text-xs font-semibold mb-5 flex flex-wrap items-center justify-between gap-3">
+                        <span>{loadError}</span>
+                        <div className="flex gap-2">
+                            <button onClick={loadAll} className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-bold">
+                                Retry
+                            </button>
+                            <button onClick={() => navigate('/login')} className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold">
+                                Re-login
+                            </button>
+                        </div>
+                    </div>
+                )}
+
+                {!overview && !loadError && tab === 'overview' && (
+                    <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-400">
+                        No analytics data available yet.
                     </div>
                 )}
 

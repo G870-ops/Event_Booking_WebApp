@@ -5,6 +5,7 @@ import Home from './pages/Home';
 import BackgroundLayer from './components/BackgroundLayer';
 import FloatingThemeButton from './components/FloatingThemeButton';
 import MobileBottomNav from './components/MobileBottomNav';
+import ErrorBoundary from './components/ErrorBoundary';
 
 const InviteDetail = lazy(() => import('./pages/InviteDetail'));
 const Login = lazy(() => import('./pages/Login'));
@@ -36,22 +37,24 @@ function App() {
 
                 {/* Main Content Area */}
                 <main className="flex-grow relative z-10 pb-20 md:pb-0">
-                    <Suspense fallback={<PageLoader />}>
-                        <Routes>
-                            <Route path="/" element={<Home />} />
-                            <Route path="/invites/:id" element={<InviteDetail />} />
-                            <Route path="/login" element={<Login />} />
-                            <Route path="/register" element={<Register />} />
-                            <Route path="/dashboard" element={<UserDashboard />} />
-                            <Route path="/admin" element={<AdminDashboard />} />
-                            <Route path="/events/:id/hub" element={<EventHub />} />
-                            <Route path="/admin/checkin" element={<CheckInStation />} />
-                            <Route path="/admin/analytics" element={<AnalyticsDashboard />} />
-                            <Route path="/payment-success" element={<PaymentSuccess />} />
-                            <Route path="/payment-failed" element={<PaymentFailed />} />
-                            <Route path="*" element={<h1 className="text-3xl font-bold text-center mt-20 text-white">404 - Page Not Found</h1>} />
-                        </Routes>
-                    </Suspense>
+                    <ErrorBoundary>
+                        <Suspense fallback={<PageLoader />}>
+                            <Routes>
+                                <Route path="/" element={<Home />} />
+                                <Route path="/invites/:id" element={<InviteDetail />} />
+                                <Route path="/login" element={<Login />} />
+                                <Route path="/register" element={<Register />} />
+                                <Route path="/dashboard" element={<UserDashboard />} />
+                                <Route path="/admin" element={<AdminDashboard />} />
+                                <Route path="/events/:id/hub" element={<EventHub />} />
+                                <Route path="/admin/checkin" element={<CheckInStation />} />
+                                <Route path="/admin/analytics" element={<AnalyticsDashboard />} />
+                                <Route path="/payment-success" element={<PaymentSuccess />} />
+                                <Route path="/payment-failed" element={<PaymentFailed />} />
+                                <Route path="*" element={<h1 className="text-3xl font-bold text-center mt-20 text-white">404 - Page Not Found</h1>} />
+                            </Routes>
+                        </Suspense>
+                    </ErrorBoundary>
                 </main>
 
                 {/* Mobile App Bottom Navigation Bar */}
